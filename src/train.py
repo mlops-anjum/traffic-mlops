@@ -1,6 +1,9 @@
 import os
+import subprocess
 import yaml
 import joblib
+import mlflow
+import mlflow.sklearn
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
@@ -25,10 +28,18 @@ if p["model"] == "rf":
                                 random_state=42, n_jobs=-1)
 else:
     reg = Ridge(alpha=p["alpha"])
-
 pipe = Pipeline([("prep", prep), ("model", reg)])
-pipe.fit(X, y)
 
-os.makedirs("models", exist_ok=True)
-joblib.dump(pipe, "models/model.pkl")
-print("Trained", p["model"], "and saved models/model.pkl")
+data_md5 = yaml.safe_load(open("data/raw/traffic.csv.dvc"))["outs"][0]["md5"]
+git_commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"]).decode().strip()
+
+mlflow.set_experiment("traffic-volume")
+with mlflow.start_run() as run:
+    mlflow.log_params(p)
+    mlflow.set_tags({"data_md5": data_md5, "git_commit": git_commit})
+    pipe.fit(X, y)
+    mlflow.sklearn.log_model(pipe, artifact_path="model")
+    os.makedirs("models", exist_ok=True)
+    joblib.dump(pipe, "models/model.pkl")
+    open("models/run_id.txt", "w").write(run.info.run_id)
+print("Trained", p["model"], "| run", run.info.run_id[:8])
