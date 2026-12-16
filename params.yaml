@@ -3,6 +3,6 @@ split:
   test_year: 2017
 train:
   model: rf
-  n_estimators: 300
-  max_depth: 20
+  n_estimators: 100
+  max_depth: 12
   alpha: 1.0
