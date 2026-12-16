@@ -224,3 +224,4 @@ __marimo__/
 mlruns/
 logs/
 mlflow.log
+api.log
