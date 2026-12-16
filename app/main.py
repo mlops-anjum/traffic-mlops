@@ -9,7 +9,7 @@ from pydantic import BaseModel
 app = FastAPI(title="Traffic Volume Predictor")
 model = joblib.load("models/model.pkl")
 
-LOG_PATH = "logs/predictions.csv"
+LOG_PATH = os.getenv("PREDICTION_LOG", "logs/predictions.csv")
 FIELDS = ["temp_c", "rain_1h", "snow_1h", "clouds_all", "hour",
           "dayofweek", "month", "is_holiday", "weather_main"]
 
